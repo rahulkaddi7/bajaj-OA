@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BFHL Data Processor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+        
+    <body class="bg-gray-900 text-white flex items-center justify-center min-h-screen">
+        <div class="w-full max-w-2xl mx-auto bg-gray-800 p-8 rounded-2xl shadow-2xl">
+            <h1 class="text-3xl font-bold text-center mb-2 text-cyan-400">Data Processor API</h1>
+            <p class="text-center text-gray-400 mb-8">Enter your details and data array to get a processed response.</p>
+                
+            <form id="dataForm" class="space-y-6">
+                    <div>
+                        <label for="full_name" class="block text-sm font-medium text-gray-300 mb-2">Full Name</label>
+                        <input type="text" id="full_name" name="full_name" required class="w-full bg-gray-700 border border-gray-600 text-white rounded-lg p-3 focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition" placeholder="e.g., John Doe">
+                    </div>
+                    <div>
+                        <label for="email" class="block text-sm font-medium text-gray-300 mb-2">Email ID</label>
+                        <input type="email" id="email" name="email" required class="w-full bg-gray-700 border border-gray-600 text-white rounded-lg p-3 focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition" placeholder="e.g., john@example.com">
+                    </div>
+                    <div>
+                        <label for="roll_number" class="block text-sm font-medium text-gray-300 mb-2">College Roll Number</label>
+                        <input type="text" id="roll_number" name="roll_number" required class="w-full bg-gray-700 border border-gray-600 text-white rounded-lg p-3 focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition" placeholder="e.g., ABCD123">
+                    </div>
+                    <div>
+                        <label for="data" class="block text-sm font-medium text-gray-300 mb-2">Data Array</label>
+                        <input type="text" id="data" name="data" required class="w-full bg-gray-700 border border-gray-600 text-white rounded-lg p-3 focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition" placeholder="e.g., a,1,334,4,R,$">
+                         <p class="text-xs text-gray-500 mt-2">Enter elements separated by commas.</p>
+                    </div>
+                    <button type="submit" class="w-full bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105">
+                        Process Data
+                    </button>
+                </form>
+
+                <div id="response-container" class="mt-8 hidden">
+                    <h2 class="text-2xl font-semibold mb-4 text-cyan-400">API Response</h2>
+                    <pre id="response" class="bg-gray-900 text-green-400 p-6 rounded-lg overflow-x-auto text-sm"></pre>
+                </div>
+            </div>
+
+            <script>
+                document.getElementById('dataForm').addEventListener('submit', async function(event) {
+                    event.preventDefault();
+
+                    const fullName = document.getElementById('full_name').value;
+                    const email = document.getElementById('email').value;
+                    const rollNumber = document.getElementById('roll_number').value;
+                    const dataString = document.getElementById('data').value;
+                    
+                    const dataArray = dataString.split(',').map(item => item.trim());
+
+                    const responseContainer = document.getElementById('response-container');
+                    const responseElement = document.getElementById('response');
+
+                    try {
+                        const response = await fetch('/bfhl', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({
+                                full_name: fullName,
+                                email: email,
+                                roll_number: rollNumber,
+                                data: dataArray
+                            })
+                        });
+
+                        const result = await response.json();
+                        
+                        responseElement.textContent = JSON.stringify(result, null, 2);
+                        responseContainer.classList.remove('hidden');
+
+                    } catch (error) {
+                        responseElement.textContent = 'An error occurred: ' + error.message;
+                        responseElement.classList.add('text-red-500');
+                        responseContainer.classList.remove('hidden');
+                    }
+                });
+        </script>
+    </body>
+</html>
